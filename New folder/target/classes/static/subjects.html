@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Subjects - School Management</title>
+    <link rel="stylesheet" href="/styles.css">
+    <style> .grid2{display:grid;grid-template-columns:1fr auto;gap:12px} </style>
+</head>
+<body>
+<div class="container">
+    <div class="hero" style="margin-bottom:18px">
+        <div class="badge"><span class="badge-dot"></span> Subjects</div>
+        <h1>Subjects</h1>
+        <div class="nav"><a class="btn btn-ghost" href="/">← Back</a></div>
+    </div>
+
+    <div class="card">
+        <h3>Add / Edit Subject</h3>
+        <div class="row-3">
+            <input id="code" placeholder="Subject Code (e.g., MAT)">
+            <input id="name" placeholder="Subject Name">
+            <button class="btn btn-primary" id="saveBtn">Save</button>
+        </div>
+        <div class="note" id="msg"></div>
+    </div>
+
+    <div class="card">
+        <h3>All Subjects</h3>
+        <table>
+            <thead>
+            <tr><th>ID</th><th>Code</th><th>Name</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="tbody"></tbody>
+        </table>
+    </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+const API = '/api/subjects';
+let editingId = null;
+const els = { code:document.getElementById('code'), name:document.getElementById('name'), tbody:document.getElementById('tbody'), saveBtn:document.getElementById('saveBtn'), msg:document.getElementById('msg') };
+
+function clearForm(){ editingId=null; els.code.value=''; els.name.value=''; els.msg.textContent=''; }
+
+async function load(){
+  const res = await fetch(API);
+  const data = await res.json();
+  els.tbody.innerHTML = data.map(s=>`<tr>
+    <td>${s.id}</td><td>${s.code}</td><td>${s.name}</td>
+    <td class="actions">
+      <button onclick='edit(${JSON.stringify(s).replace(/'/g,"&#39;")})'>Edit</button>
+      <button class="danger" onclick='removeItem(${s.id})'>Delete</button>
+    </td>
+  </tr>`).join('');
+}
+
+function edit(s){ editingId=s.id; els.code.value=s.code||''; els.name.value=s.name||''; }
+function showToast(text){ const t=document.getElementById('toast'); t.textContent=text; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),1500) }
+
+async function removeItem(id){ if(!confirm('Delete subject #'+id+'?')) return; const res = await fetch(`${API}/${id}`, { method:'DELETE' }); if(res.ok){ await load(); showToast('Deleted'); } else { els.msg.textContent=await res.text(); } }
+
+els.saveBtn.addEventListener('click', async ()=>{
+  const payload = { code: els.code.value.trim(), name: els.name.value.trim() };
+  const method = editingId ? 'PUT' : 'POST';
+  const url = editingId ? `${API}/${editingId}` : API;
+  const res = await fetch(url, { method, headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload) });
+  if(res.ok){ await load(); clearForm(); showToast('Saved'); } else { els.msg.textContent = await res.text(); }
+});
+
+load();
+</script>
+</body>
+</html>
+
+

@@ -1,0 +1,49 @@
+erDiagram
+  STUDENTS {
+    bigint id PK
+    varchar firstName
+    varchar lastName
+    varchar email
+    varchar phone
+    date dateOfBirth
+  }
+  TEACHERS {
+    bigint id PK
+    varchar firstName
+    varchar lastName
+    varchar email
+    varchar phone
+    varchar subject
+  }
+  SUBJECTS {
+    bigint id PK
+    varchar code
+    varchar name
+  }
+  CLASSROOMS {
+    bigint id PK
+    varchar name
+    varchar section
+    int strength
+  }
+  EXAMS {
+    bigint id PK
+    varchar term
+    date date
+  }
+  USER_ACCOUNTS {
+    bigint id PK
+    varchar username
+    varchar password
+    varchar role
+  }
+  MARKS {
+    bigint id PK
+    int score
+  }
+
+  STUDENTS ||--o{ MARKS : has
+  SUBJECTS ||--o{ MARKS : has
+  EXAMS ||--o{ MARKS : has
+  CLASSROOMS ||--o{ MARKS : has
+

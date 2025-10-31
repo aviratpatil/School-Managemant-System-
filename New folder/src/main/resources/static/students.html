@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Students - School Management</title>
+    <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<div class="container">
+    <div class="hero" style="margin-bottom:18px">
+        <div class="badge"><span class="badge-dot"></span> Students</div>
+        <h1>Students</h1>
+        <div class="nav"><a class="btn btn-ghost" href="/">← Back</a></div>
+    </div>
+
+    <div class="card">
+        <h3>Add / Edit Student</h3>
+        <div class="row-3">
+            <input id="firstName" placeholder="First name">
+            <input id="lastName" placeholder="Last name">
+            <input id="email" placeholder="Email">
+        </div>
+        <div class="row-3" style="margin-top:12px">
+            <input id="phone" placeholder="Phone">
+            <input id="dob" type="date" placeholder="Date of Birth">
+            <button class="btn btn-primary" id="saveBtn">Save</button>
+        </div>
+        <div class="note" id="msg"></div>
+    </div>
+
+    <div class="card">
+        <h3>All Students</h3>
+        <table>
+            <thead>
+            <tr><th>ID</th><th>Name</th><th>Email</th><th>Phone</th><th>DOB</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="tbody"></tbody>
+        </table>
+    </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+const API = '/api/students';
+let editingId = null;
+
+const els = {
+  firstName: document.getElementById('firstName'),
+  lastName: document.getElementById('lastName'),
+  email: document.getElementById('email'),
+  phone: document.getElementById('phone'),
+  dob: document.getElementById('dob'),
+  tbody: document.getElementById('tbody'),
+  saveBtn: document.getElementById('saveBtn'),
+  msg: document.getElementById('msg')
+};
+
+function clearForm(){ editingId=null; for(const k of ['firstName','lastName','email','phone','dob']) els[k].value=''; els.msg.textContent=''; }
+
+async function load(){
+  const res = await fetch(API);
+  const data = await res.json();
+  els.tbody.innerHTML = data.map(s=>`
+    <tr>
+      <td>${s.id}</td>
+      <td>${s.firstName} ${s.lastName}</td>
+      <td>${s.email||''}</td>
+      <td>${s.phone||''}</td>
+      <td>${s.dateOfBirth||''}</td>
+      <td class="actions">
+        <button onclick='edit(${JSON.stringify(s).replace(/'/g,"&#39;")})'>Edit</button>
+        <button class="danger" onclick='removeStudent(${s.id})'>Delete</button>
+      </td>
+    </tr>`).join('');
+}
+
+function edit(s){
+  editingId = s.id;
+  els.firstName.value = s.firstName||'';
+  els.lastName.value = s.lastName||'';
+  els.email.value = s.email||'';
+  els.phone.value = s.phone||'';
+  els.dob.value = s.dateOfBirth||'';
+}
+
+function showToast(text){ const t=document.getElementById('toast'); t.textContent=text; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),1500) }
+
+async function removeStudent(id){
+  if(!confirm('Delete student #' + id + '?')) return;
+  const res = await fetch(`${API}/${id}`, { method:'DELETE' });
+  if(res.ok){ await load(); showToast('Deleted'); }
+  else { const txt=await res.text(); els.msg.textContent=txt||'Error deleting'; showToast('Delete failed'); }
+}
+
+els.saveBtn.addEventListener('click', async ()=>{
+  const payload = {
+    firstName: els.firstName.value.trim(),
+    lastName: els.lastName.value.trim(),
+    email: els.email.value.trim(),
+    phone: els.phone.value.trim(),
+    dateOfBirth: els.dob.value || null
+  };
+  const method = editingId ? 'PUT' : 'POST';
+  const url = editingId ? `${API}/${editingId}` : API;
+  const res = await fetch(url, { method, headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload) });
+  if(res.ok){ els.msg.textContent=''; await load(); clearForm(); showToast('Saved'); } else { const txt=await res.text(); els.msg.textContent=txt||'Error saving'; showToast('Save failed'); }
+});
+
+load();
+</script>
+</body>
+</html>
+
+

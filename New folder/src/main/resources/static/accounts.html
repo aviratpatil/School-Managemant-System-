@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Accounts - School Management</title>
+    <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<div class="container">
+    <div class="hero" style="margin-bottom:18px">
+        <div class="badge"><span class="badge-dot"></span> Accounts</div>
+        <h1>User Accounts</h1>
+        <div class="nav"><a class="btn btn-ghost" href="/">← Back</a></div>
+    </div>
+
+    <div class="card">
+        <h3>Add / Edit User</h3>
+        <div class="row-3">
+            <input id="username" placeholder="Username">
+            <input id="password" placeholder="Password">
+            <select id="role">
+                <option>Admin</option>
+                <option>Teacher</option>
+                <option>Viewer</option>
+            </select>
+        </div>
+        <div class="row-3" style="margin-top:12px">
+            <div></div><div></div><button class="btn btn-primary" id="saveBtn">Save</button>
+        </div>
+        <div class="note" id="msg"></div>
+    </div>
+
+    <div class="card">
+        <h3>All Users</h3>
+        <table>
+            <thead>
+            <tr><th>ID</th><th>Username</th><th>Role</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="tbody"></tbody>
+        </table>
+    </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+const API = '/api/accounts';
+let editingId = null;
+const els = { username:document.getElementById('username'), password:document.getElementById('password'), role:document.getElementById('role'), tbody:document.getElementById('tbody'), saveBtn:document.getElementById('saveBtn'), msg:document.getElementById('msg') };
+
+function clearForm(){ editingId=null; els.username.value=''; els.password.value=''; els.role.value='Admin'; els.msg.textContent=''; }
+async function load(){ const res=await fetch(API); const data=await res.json(); els.tbody.innerHTML=data.map(u=>`<tr>
+  <td>${u.id}</td><td>${u.username}</td><td>${u.role}</td>
+  <td class='actions'><button onclick='edit(${JSON.stringify(u).replace(/'/g,"&#39;")})'>Edit</button><button class='danger' onclick='removeItem(${u.id})'>Delete</button></td>
+`).join(''); }
+function edit(u){ editingId=u.id; els.username.value=u.username||''; els.password.value=u.password||''; els.role.value=u.role||'Admin'; }
+function showToast(text){ const t=document.getElementById('toast'); t.textContent=text; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),1500) }
+async function removeItem(id){ if(!confirm('Delete user #'+id+'?')) return; const res = await fetch(`${API}/${id}`, { method:'DELETE' }); if(res.ok){ await load(); showToast('Deleted'); } else { els.msg.textContent=await res.text(); } }
+els.saveBtn.addEventListener('click', async ()=>{ const payload = { username:els.username.value.trim(), password:els.password.value.trim(), role:els.role.value }; const method = editingId ? 'PUT' : 'POST'; const url = editingId ? `${API}/${editingId}` : API; const res = await fetch(url, { method, headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload) }); if(res.ok){ await load(); clearForm(); showToast('Saved'); } else { els.msg.textContent=await res.text(); } });
+load();
+</script>
+</body>
+</html>
+
+

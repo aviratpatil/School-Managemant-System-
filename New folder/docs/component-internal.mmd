@@ -1,0 +1,40 @@
+flowchart TB
+  CtrStudents[/StudentController\n/api/students/]
+  CtrTeachers[/TeacherController\n/api/teachers/]
+  CtrSubjects[/SubjectController\n/api/subjects/]
+  CtrClasses[/ClassroomController\n/api/classrooms/]
+  CtrExams[/ExamController\n/api/exams/]
+  CtrMarks[/MarkController\n/api/marks/]
+  CtrAccounts[/UserAccountController\n/api/accounts/]
+
+  SvcStudents[StudentService]
+  RepoStudents[(StudentRepository)]
+
+  SvcTeachers[TeacherService]
+  RepoTeachers[(TeacherRepository)]
+
+  SvcSubjects[SubjectService]
+  RepoSubjects[(SubjectRepository)]
+
+  SvcClasses[ClassroomService]
+  RepoClasses[(ClassroomRepository)]
+
+  SvcExams[ExamService]
+  RepoExams[(ExamRepository)]
+
+  SvcMarks[MarkService]
+  RepoMarks[(MarkRepository)]
+
+  SvcAccounts[UserAccountService]
+  RepoAccounts[(UserAccountRepository)]
+
+  DB[(MySQL)]
+
+  CtrStudents --> SvcStudents --> RepoStudents --> DB
+  CtrTeachers --> SvcTeachers --> RepoTeachers --> DB
+  CtrSubjects --> SvcSubjects --> RepoSubjects --> DB
+  CtrClasses --> SvcClasses --> RepoClasses --> DB
+  CtrExams --> SvcExams --> RepoExams --> DB
+  CtrMarks --> SvcMarks --> RepoMarks --> DB
+  CtrAccounts --> SvcAccounts --> RepoAccounts --> DB
+

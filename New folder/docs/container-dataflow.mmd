@@ -1,0 +1,28 @@
+flowchart LR
+  subgraph Browser[Browser (HTML/CSS/JS)]
+    UI[User Actions\nfetch() JSON]
+  end
+
+  subgraph App[Spring Boot 3 (8081)]
+    Ctr[REST Controllers]
+    Svc[Services]
+    Repo[Repositories (JPA)]
+    Static[Static /static]
+  end
+
+  DB[(MySQL: schooldb)]
+
+  %% Static delivery
+  UI -- "GET /index.html, *.css, *.js" --> Static
+  Static -- "files" --> UI
+
+  %% CRUD data flow
+  UI -- "POST/PUT/DELETE/GET\nHTTPS + JSON" --> Ctr
+  Ctr -- "method calls" --> Svc
+  Svc -- "CRUD ops" --> Repo
+  Repo -- "JDBC/Hibernate" --> DB
+  DB -- "rows/result set" --> Repo
+  Repo -- "entities" --> Svc
+  Svc -- "DTO/domain" --> Ctr
+  Ctr -- "HTTP 200/201 + JSON" --> UI
+
